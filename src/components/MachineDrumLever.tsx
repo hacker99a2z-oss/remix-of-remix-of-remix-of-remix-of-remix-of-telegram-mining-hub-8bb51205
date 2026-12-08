@@ -4,8 +4,8 @@ import { Button } from './ui/button';
 import type { MiningRuntime } from '@/game/sim/mining-runtime';
 
 // World px of the machine in the map image.
-const PIVOT = { x: 350, y: 428 };
-const PLATE = { left: 321, top: 358, width: 58, height: 66 };
+const PIVOT = { x: 336, y: 428 };
+const PLATE = { left: 307, top: 358, width: 58, height: 66 };
 
 export function MachineDrumLever({ on, onChange, miner }: { on: boolean; onChange: (on: boolean) => void; miner: RefObject<MiningRuntime> }) {
   const startX = useRef<number | null>(null);

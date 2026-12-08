@@ -2,11 +2,11 @@ import { VIEW_ELEVATION } from './player';
 
 export const MINER_HOME = { x: 285, y: 541 };
 // Lever pivot and knob radius exactly as MachineDrumLever draws them.
-export const LEVER_PIVOT = { x: 350, y: 428 };
+export const LEVER_PIVOT = { x: 336, y: 428 };
 export const LEVER_RADIUS = 44;
 // Feet positions on the yellow base plate: left of the lever to push it ON,
 // right of it (the opposite side) to push it OFF.
-export const MINER_STAND = { on: { x: 307, y: 448 }, off: { x: 393, y: 448 } };
+export const MINER_STAND = { on: { x: 293, y: 448 }, off: { x: 379, y: 448 } };
 // Ground in front of the plate, where the miner steps up from.
 export const STEP_DEPTH = 24;
 export const STEP_LIFT = 7;

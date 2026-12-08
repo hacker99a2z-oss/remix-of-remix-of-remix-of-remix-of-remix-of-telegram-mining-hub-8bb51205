@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
-import fanAsset from "@/assets/mining-fan-sharp.png.asset.json";
-import bodyAsset from "@/assets/mining_machine_reference.png.asset.json";
+import fanAsset from "@/assets/mining_fan_reference_rotor.png.asset.json";
+import bodyAsset from "@/assets/mining_machine_aligned.png.asset.json";
 
-// The reference fan replaces the old cap AND drum at native map coordinates.
-const BOX = { left: 305, top: 215, width: 104, height: 114 };
-const ROTOR = { cx: 348, cy: 246, rx: 252, ry: 180 };
+// Native-map placement aligned to the machine body, rails and water pipe.
+const BOX = { left: 267, top: 227, width: 139, height: 86 };
+// Rotor geometry in the 124 × 77 source crop; the housing stays on the body.
+const ROTOR = { cx: 62, cy: 26, rx: 49, ry: 26 };
 const SCALE = 3;
 const MAX_SPEED = 4.5;
 
@@ -41,9 +42,10 @@ export function MachineGear({ on }: { on: boolean }) {
           const u = (sx - ROTOR.cx) / ROTOR.rx;
           const v = (sy - ROTOR.cy) / ROTOR.ry;
           const radius = Math.hypot(u, v);
-          // Keep the circular metal housing and gold centre bolt stationary.
-          const hub = ((sx - ROTOR.cx) / 78) ** 2 + ((sy - ROTOR.cy) / 60) ** 2;
-          if (radius >= .97 || hub <= 1) continue;
+          // The metal housing, centre hub and protective cross remain stationary.
+          const hub = ((sx - ROTOR.cx) / 13) ** 2 + ((sy - ROTOR.cy) / 8) ** 2;
+          const guard = Math.abs(sx - ROTOR.cx) < 2 || Math.abs(sy - ROTOR.cy) < 2;
+          if (radius >= .97 || hub <= 1 || guard) continue;
           geometry.push({ offset: (y * canvas.width + x) * 4, radius, theta: Math.atan2(v, u) });
         }
       }
@@ -85,10 +87,10 @@ export function MachineGear({ on }: { on: boolean }) {
   }, []);
 
   return <>
-    {/* Reference machine body + chimney covers the old drum; fan, plate and lever draw on top. */}
-    <img src={bodyAsset.url} alt="" aria-hidden="true" draggable={false} data-testid="machine-body" className="pointer-events-none absolute" style={{ left: 225, top: 214, width: 244, height: 253 }} />
-    {on && <div aria-hidden="true" data-testid="machine-smoke" className="pointer-events-none absolute z-30" style={{ left: 440, top: 226 }}>
-      {Array.from({ length: 9 }, (_, i) => <span key={i} className="machine-smoke" style={{ animationDelay: `${i * .33}s`, ['--dx' as string]: `${(i % 3 - 1) * 6 + 10}px` }} />)}
+    {/* Clean silhouette only: no baked grass, static plume or second fan. */}
+    <img src={bodyAsset.url} alt="" aria-hidden="true" draggable={false} data-testid="machine-body" className="pointer-events-none absolute" style={{ left: 215, top: 214, width: 244, height: 253 }} />
+    {on && <div aria-hidden="true" data-testid="machine-smoke" className="pointer-events-none absolute z-30" style={{ left: 430, top: 225 }}>
+      {Array.from({ length: 9 }, (_, i) => <span key={i} className="machine-smoke" style={{ animationDelay: `${i * .33}s`, ['--dx' as string]: `${-18 + (i % 3) * 6}px` }} />)}
     </div>}
     <canvas ref={canvasRef} aria-hidden="true" data-testid="machine-gear" className="pointer-events-none absolute" style={BOX} />
   </>;
