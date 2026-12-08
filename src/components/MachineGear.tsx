@@ -8,6 +8,12 @@ const BOX = { left: 267, top: 227, width: 139, height: 86 };
 const ROTOR = { cx: 62, cy: 26, rx: 49, ry: 26 };
 const SCALE = 3;
 const MAX_SPEED = 4.5;
+// Only these three blade silhouettes move; the grille behind them stays fixed.
+const BLADES = [
+  [[27, 14], [36, 10], [48, 12], [59, 19], [58, 24], [48, 25], [37, 22], [29, 19]],
+  [[70, 18], [80, 12], [91, 12], [102, 17], [104, 23], [96, 28], [82, 27], [70, 24]],
+  [[65, 28], [78, 29], [89, 33], [88, 38], [80, 43], [68, 44], [58, 38], [58, 33]],
+];
 
 type SmokePuff = { id: number; dx: number; opacity: number; size: number };
 
@@ -73,11 +79,37 @@ export function MachineGear({ on }: { on: boolean }) {
       if (!sourceContext) return;
       sourceContext.drawImage(img, 0, 0);
       const pixels = sourceContext.getImageData(0, 0, source.width, source.height).data;
+      const bladeMask = document.createElement("canvas");
+      bladeMask.width = source.width;
+      bladeMask.height = source.height;
+      const maskContext = bladeMask.getContext("2d");
+      if (!maskContext) return;
+      maskContext.fillStyle = "#fff";
+      maskContext.filter = "blur(.55px)";
+      for (const polygon of BLADES) {
+        maskContext.beginPath();
+        polygon.forEach(([x, y], index) => index === 0 ? maskContext.moveTo(x!, y!) : maskContext.lineTo(x!, y!));
+        maskContext.closePath();
+        maskContext.fill();
+      }
+      const maskPixels = maskContext.getImageData(0, 0, source.width, source.height).data;
+      const sample = (data: Uint8ClampedArray, channel: number, x: number, y: number) => {
+        const xx = Math.max(0, Math.min(source.width - 1, x));
+        const yy = Math.max(0, Math.min(source.height - 1, y));
+        return data[(yy * source.width + xx) * 4 + channel] ?? 0;
+      };
+      const bilinear = (data: Uint8ClampedArray, channel: number, sx: number, sy: number) => {
+        const x = Math.floor(sx), y = Math.floor(sy);
+        const fx = sx - x, fy = sy - y;
+        return (sample(data, channel, x, y) * (1 - fx) + sample(data, channel, x + 1, y) * fx) * (1 - fy) +
+          (sample(data, channel, x, y + 1) * (1 - fx) + sample(data, channel, x + 1, y + 1) * fx) * fy;
+      };
       canvas.width = BOX.width * SCALE;
       canvas.height = BOX.height * SCALE;
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const output = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const geometry: { offset: number; radius: number; theta: number }[] = [];
+      const original = new Uint8ClampedArray(output.data);
+      const geometry: { offset: number; radius: number; theta: number; clear: number; background: number[] }[] = [];
       for (let y = 0; y < canvas.height; y++) {
         for (let x = 0; x < canvas.width; x++) {
           const sx = (x + .5) / canvas.width * source.width;
@@ -89,7 +121,21 @@ export function MachineGear({ on }: { on: boolean }) {
           const hub = ((sx - ROTOR.cx) / 13) ** 2 + ((sy - ROTOR.cy) / 8) ** 2;
           const guard = Math.abs(sx - ROTOR.cx) < 2 || Math.abs(sy - ROTOR.cy) < 2;
           if (radius >= .97 || hub <= 1 || guard) continue;
-          geometry.push({ offset: (y * canvas.width + x) * 4, radius, theta: Math.atan2(v, u) });
+          const theta = Math.atan2(v, u);
+          const clear = bilinear(maskPixels, 3, sx, sy) / 255;
+          let background = [0, 0, 0];
+          if (clear > .001) {
+            // Fill the old blade position with the darkest nearby grille sector.
+            let darkest = Infinity;
+            for (const shift of [-Math.PI / 3, Math.PI / 3]) {
+              const bx = ROTOR.cx + ROTOR.rx * radius * Math.cos(theta + shift);
+              const by = ROTOR.cy + ROTOR.ry * radius * Math.sin(theta + shift);
+              const rgb = [0, 1, 2].map(channel => bilinear(pixels, channel, bx, by));
+              const lightness = rgb[0]! + rgb[1]! + rgb[2]!;
+              if (lightness < darkest) { darkest = lightness; background = rgb; }
+            }
+          }
+          geometry.push({ offset: (y * canvas.width + x) * 4, radius, theta, clear, background });
         }
       }
       const draw = (angle: number) => {
@@ -97,13 +143,10 @@ export function MachineGear({ on }: { on: boolean }) {
           const theta = point.theta - angle;
           const sx = ROTOR.cx + ROTOR.rx * point.radius * Math.cos(theta);
           const sy = ROTOR.cy + ROTOR.ry * point.radius * Math.sin(theta);
-          const x = Math.floor(sx), y = Math.floor(sy);
-          const fx = sx - x, fy = sy - y;
+          const blade = bilinear(maskPixels, 3, sx, sy) / 255;
           for (let channel = 0; channel < 3; channel++) {
-            const sample = (xx: number, yy: number) => pixels[(yy * source.width + xx) * 4 + channel] ?? 0;
-            output.data[point.offset + channel] =
-              (sample(x, y) * (1 - fx) + sample(x + 1, y) * fx) * (1 - fy) +
-              (sample(x, y + 1) * (1 - fx) + sample(x + 1, y + 1) * fx) * fy;
+            const base = original[point.offset + channel]! * (1 - point.clear) + point.background[channel]! * point.clear;
+            output.data[point.offset + channel] = base * (1 - blade) + bilinear(pixels, channel, sx, sy) * blade;
           }
         }
         ctx.putImageData(output, 0, 0);
