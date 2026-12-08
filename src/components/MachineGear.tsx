@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import fanAsset from "@/assets/mining-fan-sharp.png.asset.json";
-import clearedAsset from "@/assets/mining-drum-cleared-smooth.png.asset.json";
+import bodyAsset from "@/assets/mining_machine_reference.png.asset.json";
 
 // The reference fan replaces the old cap AND drum at native map coordinates.
 const BOX = { left: 305, top: 215, width: 104, height: 114 };
@@ -85,7 +85,11 @@ export function MachineGear({ on }: { on: boolean }) {
   }, []);
 
   return <>
-    <img src={clearedAsset.url} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute" style={{ left: 298, top: 210, width: 116, height: 124 }} />
+    {/* Reference machine body + chimney covers the old drum; fan, plate and lever draw on top. */}
+    <img src={bodyAsset.url} alt="" aria-hidden="true" draggable={false} data-testid="machine-body" className="pointer-events-none absolute" style={{ left: 225, top: 214, width: 244, height: 253 }} />
+    {on && <div aria-hidden="true" data-testid="machine-smoke" className="pointer-events-none absolute z-30" style={{ left: 440, top: 226 }}>
+      {Array.from({ length: 9 }, (_, i) => <span key={i} className="machine-smoke" style={{ animationDelay: `${i * .33}s`, ['--dx' as string]: `${(i % 3 - 1) * 6 + 10}px` }} />)}
+    </div>}
     <canvas ref={canvasRef} aria-hidden="true" data-testid="machine-gear" className="pointer-events-none absolute" style={BOX} />
   </>;
 }

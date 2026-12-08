@@ -349,3 +349,10 @@
   100% { transform: translate(-50%, -50%) translateY(-46px) scale(1.5); opacity: 0; }
 }
 .mining-pop { left: 0; top: 0; animation: mining-pop 1.8s ease-out forwards; }
+
+.machine-smoke{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:9999px;opacity:0;
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95),rgba(225,225,225,.75) 45%,rgba(190,190,190,0) 72%);
+  filter:blur(1.5px);animation:machine-smoke 3s ease-out infinite;will-change:transform,opacity}
+@keyframes machine-smoke{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:.9}
+  60%{opacity:.55}100%{transform:translate(var(--dx,10px),-90px) scale(3.2);opacity:0}}
+@media (prefers-reduced-motion: reduce){.machine-smoke{animation-duration:6s}}
