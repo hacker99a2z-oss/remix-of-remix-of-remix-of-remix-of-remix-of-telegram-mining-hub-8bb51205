@@ -1,0 +1,27 @@
+# Roadmap
+
+- [x] Turn the selected Sky Explorer design into the animated map character.
+- [x] Restore joystick/keyboard walking and camera following.
+- [x] Check the rendered outfit, walking animation and production build.
+- [x] Add a waiting miner beside the roadside tree.
+- [x] Make player proximity trigger walking, turning and a hand-driven OFF-to-ON lever push, then return to the tree.
+- [x] Verify the full interaction and idle/walk animations.
+- [x] Miner walks to the yellow plate, steps up, turns to the handle and pushes the red knob with both hands to ON.
+- [x] Miner stands on the opposite side and pushes the handle back to OFF when the player comes near again.
+- [x] Add a different-looking water keeper in front of the water machine who steps onto the stone and moves the handle up (ON) and down (OFF) when the player comes near.
+- [x] Make the water keeper's hands and body move like a real person while pushing the handle up and pulling it down.
+- [x] Restrict the controlled player to the full dirt-road width, stopping the two machine branches at their waiting workers; verify boundaries and joystick walking.
+- [x] Extend only the right side with matching ground, preserving all original map positions; verify dragging on mobile and desktop.
+- [x] Add whole-map fit, zoom buttons, wheel and touch pinch; verify scaled camera following and unchanged joystick movement.
+- [x] Add the annotated smooth, uniform-width race track with striped curbs and tyre barriers, blended ground and an empty infield without cars.
+- [x] Reshape the race track to the new winding annotation and retain the grass gap beside the dirt road.
+- [x] Move the race track right so the water pump and gauge are clear again.
+- [x] Remove the race track; restore the empty right side.
+- [x] Clear the marked trees on the right side into open grass.
+- [x] Remove the two red-marked trees and blend those spots into the surrounding grass.
+- [x] Build the annotated race track along the exact red center path with uniform width, red-white curbs and gap-free tyre rows; omit the accidental dark line.
+- [x] Remove the race track again; restore the open grass right side.
+- [x] Restore the uploaded reference track, remove its marked horizontal crossbar, and clear the marked infield to green ground without moving the existing game objects.
+- [x] Replace the gate with a painted "Entry →" road marking and blend the dirt road into the track.
+- [x] Smooth both track edges: shallow contact slides and recovers speed; 70–90° contact swings to a stop.
+- [x] Correct rear-wheel motion and verify driving on mobile and desktop.
