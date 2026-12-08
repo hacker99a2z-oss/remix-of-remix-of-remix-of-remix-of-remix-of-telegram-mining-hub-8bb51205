@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import fanAsset from "@/assets/mining_fan_reference_rotor.png.asset.json";
 import bodyAsset from "@/assets/mining_machine_aligned.png.asset.json";
 
@@ -8,6 +8,49 @@ const BOX = { left: 267, top: 227, width: 139, height: 86 };
 const ROTOR = { cx: 62, cy: 26, rx: 49, ry: 26 };
 const SCALE = 3;
 const MAX_SPEED = 4.5;
+
+type SmokePuff = { id: number; dx: number; opacity: number; size: number };
+
+function MachineSmoke({ on }: { on: boolean }) {
+  const [puffs, setPuffs] = useState<SmokePuff[]>([]);
+  const nextId = useRef(0);
+
+  useEffect(() => {
+    if (!on) return;
+    const started = performance.now();
+    const emit = () => {
+      const id = nextId.current++;
+      // Density and opacity build gently over the first 4.5 seconds of mining.
+      const strength = Math.min(1, .25 + (performance.now() - started) / 4500 * .75);
+      setPuffs(current => [...current.slice(-13), {
+        id,
+        dx: -18 + (id % 3) * 6,
+        opacity: .45 + strength * .45,
+        size: .75 + strength * .25,
+      }]);
+    };
+    emit();
+    const interval = setInterval(emit, 360);
+    // OFF stops emission only: existing puffs keep rising until their own animation ends.
+    return () => clearInterval(interval);
+  }, [on]);
+
+  if (puffs.length === 0) return null;
+  return <div aria-hidden="true" data-testid="machine-smoke" data-emitting={on} className="pointer-events-none absolute z-30" style={{ left: 430, top: 225 }}>
+    {puffs.map(puff => <span
+      key={puff.id}
+      className="machine-smoke"
+      onAnimationEnd={() => setPuffs(current => current.filter(item => item.id !== puff.id))}
+      style={{
+        ['--dx' as string]: `${puff.dx}px`,
+        ['--puff-opacity' as string]: String(puff.opacity),
+        ['--puff-mid' as string]: String(puff.opacity * .62),
+        ['--puff-start' as string]: String(.4 * puff.size),
+        ['--puff-end' as string]: String(3.2 * puff.size),
+      }}
+    />)}
+  </div>;
+}
 
 export function MachineGear({ on }: { on: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -89,9 +132,7 @@ export function MachineGear({ on }: { on: boolean }) {
   return <>
     {/* Clean silhouette only: no baked grass, static plume or second fan. */}
     <img src={bodyAsset.url} alt="" aria-hidden="true" draggable={false} data-testid="machine-body" className="pointer-events-none absolute" style={{ left: 215, top: 214, width: 244, height: 253 }} />
-    {on && <div aria-hidden="true" data-testid="machine-smoke" className="pointer-events-none absolute z-30" style={{ left: 430, top: 225 }}>
-      {Array.from({ length: 9 }, (_, i) => <span key={i} className="machine-smoke" style={{ animationDelay: `${i * .33}s`, ['--dx' as string]: `${-18 + (i % 3) * 6}px` }} />)}
-    </div>}
+    <MachineSmoke on={on} />
     <canvas ref={canvasRef} aria-hidden="true" data-testid="machine-gear" className="pointer-events-none absolute" style={BOX} />
   </>;
 }

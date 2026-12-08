@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import nLogo from "@/assets/neno_logo.png.asset.json";
 import { addNeno, MINE_STEP_MILLI } from "@/game/neno-balance";
 
-// The machine's top hole in native map pixels; lives inside the map transform so panning keeps it attached.
-const HOLE = { x: 355, y: 236 };
+// Tokens rise from inside the chimney smoke and disappear with it at the top.
+const HOLE = { x: 430, y: 216 };
 const EVERY_MS = 1200;
 
 export function MiningCoins({ on }: { on: boolean }) {
